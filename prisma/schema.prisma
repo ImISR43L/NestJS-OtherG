@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Usuario {
+  id           Int       @id @default(autoincrement())
+  nome         String
+  email        String    @unique
+  senha        String
+  dataNasc     DateTime
+  peso         Int
+  altura       Int
+  objetivo     String
+  telefone     String
+
+  metasDiarias MetaDiaria[]
+  refeicoes    Refeicao[]
+  exercicios   Exercicio[]
+}
+
+model MetaDiaria {
+  id                 Int      @id @default(autoincrement())
+  usuarioId          Int
+  dataMeta           DateTime
+  calDiarias         Int
+  aguaMl             Int
+  atingidoPorcentagem Int
+
+  usuario            Usuario @relation(fields: [usuarioId], references: [id])
+}
+
+model Refeicao {
+  id              Int      @id @default(autoincrement())
+  usuarioId       Int
+  tipoRefeicao    String
+  hora            DateTime @default(now())
+  descricao       String
+  fomeNivel       Int      // 1 a 5
+  satisfacaoNivel Int      // 1 a 5
+
+  usuario         Usuario  @relation(fields: [usuarioId], references: [id])
+  alimentos       AlimentoRefeicao[]
+}
+
+model Alimento {
+  id             Int     @id @default(autoincrement())
+  nome           String
+  calorias       Int
+  categoria      String
+
+  refeicoes      AlimentoRefeicao[]
+}
+
+model AlimentoRefeicao {
+  alimentoId     Int
+  refeicaoId     Int
+  quantidade     Int
+
+  refeicao       Refeicao @relation(fields: [refeicaoId], references: [id])
+  alimento       Alimento @relation(fields: [alimentoId], references: [id])
+
+  @@id([alimentoId, refeicaoId])
+}
+
+model Exercicio {
+  id              Int      @id @default(autoincrement())
+  usuarioId       Int
+  tipo            String
+  hora            DateTime @default(now())
+  duracaoMin      Int
+  caloriasGastas  Int
+  intensidade     String
+  equipamento     String
+
+  usuario         Usuario @relation(fields: [usuarioId], references: [id])
+}
